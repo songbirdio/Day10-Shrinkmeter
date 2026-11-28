@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1a0a10" />
+    <title>ShrinkMeter: what your naira really buys</title>
+
+    <!-- =====================================================
+       CSS: how the page LOOKS
+       Palette: deep wine background, rose and warm-cream accents
+       ===================================================== -->
+    <style>
+      :root {
+        --bg1: #170810;
+        --bg2: #240d19;
+        --bg3: #33121f;
+        --rose: #fb7185;
+        --coral: #f97362;
+        --peach: #fdba9a;
+        --cream: #fff1e6;
+        --ok: #86efac;
+        --text: #fff1e6;
+        --muted: rgba(255, 241, 230, 0.66);
+        --faint: rgba(255, 241, 230, 0.42);
+        --line: rgba(253, 186, 154, 0.2);
+        --grad: linear-gradient(135deg, #fda4af, #fb7185 55%, #f97362);
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html {
+        background: var(--bg1);
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        font-size: 15px;
+        letter-spacing: 0.01em;
+        color: var(--text);
+        background: linear-gradient(
+          170deg,
+          var(--bg1) 0%,
+          var(--bg2) 55%,
+          var(--bg3) 100%
+        );
+        padding-bottom: 150px;
+        -webkit-font-smoothing: antialiased;
+      }
+      body::before,
+      body::after {
+        content: "";
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(100px);
+        z-index: -1;
+        pointer-events: none;
+      }
+      body::before {
+        width: 340px;
+        height: 340px;
+        background: #fb7185;
+        opacity: 0.2;
+        top: -110px;
+        right: -90px;
+      }
+      body::after {
+        width: 320px;
+        height: 320px;
+        background: #b45309;
+        opacity: 0.2;
+        bottom: 60px;
+        left: -100px;
+      }
+      .wrap {
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 0 22px;
+      }
+      .wrap > * + * {
+        margin-top: 18px;
+      }
+      .hide,
+      [hidden] {
+        display: none !important;
+      }
+
+      /* ---------- Glass ---------- */
+      .glass {
+        background: linear-gradient(
+          145deg,
+          rgba(253, 186, 154, 0.1),
+          rgba(253, 186, 154, 0.03)
+        );
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        backdrop-filter: blur(18px) saturate(140%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.09),
+          0 20px 44px rgba(0, 0, 0, 0.42);
+      }
+      .label {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      svg.i {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        display: block;
+      }
+
+      header {
+        padding: 28px 0 4px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 200;
+        letter-spacing: -0.01em;
+      }
+      h1 b {
+        font-weight: 600;
+        background: var(--grad);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .sub {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      /* ---------- Badge, chips, buttons ---------- */
+      .badge {
+        width: 34px;
+        height: 34px;
+        flex: none;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: rgba(253, 186, 154, 0.12);
+        border: 1px solid rgba(253, 186, 154, 0.28);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      }
+      .chips {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 2px 2px 8px;
+      }
+      .chips.scroll {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .chips.scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        height: 46px;
+        padding: 0 18px 0 6px;
+        border-radius: 999px;
+        flex: none;
+        border: 1px solid var(--line);
+        background: linear-gradient(
+          145deg,
+          rgba(253, 186, 154, 0.15),
+          rgba(253, 186, 154, 0.04)
+        );
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+        color: var(--text);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.15),
+          0 4px 0 rgba(0, 0, 0, 0.5),
+          0 10px 20px rgba(0, 0, 0, 0.3);
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s;
+      }
+      .chip.plain {
+        padding: 0 18px;
+        height: 42px;
+      }
+      .chip .badge {
+        width: 32px;
+        height: 32px;
+      }
+      .chip:active {
+        transform: translateY(3px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.15),
+          0 1px 0 rgba(0, 0, 0, 0.5);
+      }
+      .chip.on {
+        color: #3a0d18;
+        border-color: rgba(255, 255, 255, 0.55);
+        background: var(--grad);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          0 4px 0 #a8374a,
+          0 0 22px rgba(251, 113, 133, 0.5),
+          0 10px 20px rgba(0, 0, 0, 0.3);
+      }
+      .chip.on .badge {
+        background: rgba(58, 13, 24, 0.12);
+        border-color: rgba(58, 13, 24, 0.22);
+      }
+
+      .push {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        height: 58px;
+        padding: 0 26px 0 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        background: var(--grad);
+        color: #3a0d18;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        cursor: pointer;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          0 5px 0 #a8374a,
+          0 0 26px rgba(251, 113, 133, 0.45),
+          0 12px 22px rgba(0, 0, 0, 0.42);
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s;
+      }
+      .push .badge {
+        width: 40px;
+        height: 40px;
+        background: rgba(58, 13, 24, 0.12);
+        border-color: rgba(58, 13, 24, 0.22);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      }
+      .push:active {
+        transform: translateY(4px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          0 1px 0 #a8374a,
+          0 0 18px rgba(251, 113, 133, 0.45);
+      }
+      .push.dark {
+        color: var(--text);
+        border-color: var(--line);
+        background: linear-gradient(
+          145deg,
+          rgba(253, 186, 154, 0.16),
+          rgba(253, 186, 154, 0.04)
+        );
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.16),
+          0 5px 0 rgba(0, 0, 0, 0.55),
+          0 12px 22px rgba(0, 0, 0, 0.32);
+      }
+      .push.dark .badge {
+        background: rgba(253, 186, 154, 0.12);
+        border-color: rgba(253, 186, 154, 0.28);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
+      .push.dark:active {
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.16),
+          0 1px 0 rgba(0, 0, 0, 0.55);
+      }
+      .dock {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        z-index: 15;
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+        padding: 0 22px;
+        pointer-events: none;
+      }
+      .dock .push {
+        pointer-events: auto;
+        height: 62px;
+      }
+      .dock .push:first-child {
+        flex: 1;
+        max-width: 330px;
+      }
+
+      /* ---------- Inputs ---------- */
+      .card {
+        padding: 20px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin: 0 0 8px;
+        font-weight: 500;
+      }
+      .field {
+        width: 100%;
+        height: 52px;
+        padding: 0 14px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: rgba(253, 186, 154, 0.07);
+        color: var(--text);
+        font: inherit;
+        font-size: 16px;
+        color-scheme: dark;
+        min-width: 0;
+      }
+      .field::placeholder {
+        color: var(--faint);
+      }
+      .field:focus {
+        outline: none;
+        border-color: var(--rose);
+        box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.22);
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .money {
+        position: relative;
+      }
+      .money span {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--peach);
+        font-size: 15px;
+        pointer-events: none;
+      }
+      .money .field {
+        padding-left: 30px;
+      }
+      .step {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--peach);
+        margin: 0 0 10px;
+      }
+      .step + .chips + .field,
+      .step + .field {
+        margin-top: 0;
+      }
+      .hint {
+        margin-top: 10px;
+        min-height: 18px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      /* ---------- The result: shrinking coin ---------- */
+      .hero {
+        padding: 24px 22px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 18px;
+        align-items: center;
+      }
+      .coin {
+        width: 150px;
+        height: 150px;
+      }
+      .coin .outline {
+        fill: none;
+        stroke: rgba(253, 186, 154, 0.35);
+        stroke-width: 1.5;
+        stroke-dasharray: 4 5;
+      }
+      .coin .face {
+        fill: url(#coinGrad);
+        transform-origin: 75px 75px;
+        transition: transform 1.2s cubic-bezier(0.3, 0.9, 0.3, 1);
+        filter: drop-shadow(0 0 14px rgba(251, 113, 133, 0.5));
+      }
+      .coin .rim {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.45);
+        stroke-width: 1.5;
+        transform-origin: 75px 75px;
+        transition: transform 1.2s cubic-bezier(0.3, 0.9, 0.3, 1);
+      }
+      .coin text {
+        fill: #3a0d18;
+        font-size: 54px;
+        font-weight: 600;
+        text-anchor: middle;
+        dominant-baseline: central;
+        transform-origin: 75px 75px;
+        transition: transform 1.2s cubic-bezier(0.3, 0.9, 0.3, 1);
+      }
+      .big {
+        font-size: 52px;
+        font-weight: 200;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .big.up {
+        color: var(--rose);
+      }
+      .big.down {
+        color: var(--ok);
+      }
+      .big-label {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .verdict {
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        line-height: 1.6;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .verdict b {
+        color: var(--text);
+        font-weight: 500;
+      }
+      .verdict + .verdict {
+        margin-top: 10px;
+        padding-top: 0;
+        border-top: none;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .tile {
+        padding: 16px;
+        border-radius: 22px;
+      }
+      .tile .v {
+        font-size: 22px;
+        font-weight: 300;
+        margin-top: 12px;
+        letter-spacing: -0.01em;
+        font-variant-numeric: tabular-nums;
+        word-break: break-word;
+      }
+      .tile .s {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 4px;
+      }
+
+      /* ---------- Item cards ---------- */
+      .row-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 300;
+      }
+      .link {
+        border: none;
+        background: none;
+        color: var(--muted);
+        font: inherit;
+        font-size: 14px;
+        cursor: pointer;
+        padding: 8px 4px;
+      }
+      .link:active {
+        color: var(--rose);
+      }
+      .rows > * + * {
+        margin-top: 14px;
+      }
+      .rowcard {
+        padding: 16px;
+        animation: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      .rc-top {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .rc-top .field {
+        height: 48px;
+        font-weight: 500;
+      }
+      .x {
+        width: 42px;
+        height: 42px;
+        flex: none;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: rgba(253, 186, 154, 0.06);
+        color: var(--muted);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition:
+          transform 0.12s,
+          background 0.2s,
+          color 0.2s;
+      }
+      .x svg.i {
+        width: 15px;
+        height: 15px;
+      }
+      .x:active {
+        transform: scale(0.88);
+      }
+      .x:hover {
+        background: var(--rose);
+        color: #3a0d18;
+      }
+      .lbl {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 7px;
+      }
+      .rc-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 14px;
+      }
+      .delta {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+        color: var(--faint);
+        min-height: 24px;
+      }
+      .delta .pill {
+        display: inline-flex;
+        padding: 6px 12px;
+        border-radius: 99px;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .pill.up {
+        color: var(--rose);
+        background: rgba(251, 113, 133, 0.14);
+        border: 1px solid rgba(251, 113, 133, 0.32);
+      }
+      .pill.down {
+        color: var(--ok);
+        background: rgba(134, 239, 172, 0.12);
+        border: 1px solid rgba(134, 239, 172, 0.3);
+      }
+      .pill.same {
+        color: var(--muted);
+        background: rgba(255, 241, 230, 0.07);
+        border: 1px solid var(--line);
+      }
+      .meter {
+        height: 6px;
+        border-radius: 99px;
+        background: rgba(253, 186, 154, 0.1);
+        margin-top: 12px;
+        overflow: hidden;
+      }
+      .meter i {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: 99px;
+        background: var(--grad);
+        transition: width 0.8s cubic-bezier(0.3, 0.9, 0.3, 1);
+      }
+
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 36px 20px;
+        line-height: 1.7;
+      }
+      .empty .big-e {
+        font-size: 40px;
+        display: block;
+        margin-bottom: 8px;
+      }
+      .empty b {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        top: 18px;
+        z-index: 1000;
+        transform: translate(-50%, -100px);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 20px;
+        border-radius: 999px;
+        background: rgba(255, 241, 230, 0.97);
+        color: #3a0d18;
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+        transition: transform 0.3s cubic-bezier(0.2, 1.3, 0.4, 1);
+        max-width: 92vw;
+      }
+      .toast.show {
+        transform: translate(-50%, 0);
+      }
+      .toast button {
+        border: none;
+        background: none;
+        color: #b0334a;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      @keyframes pop {
+        from {
+          opacity: 0;
+          transform: scale(0.96) translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      ::view-transition-group(*) {
+        animation-duration: 0.45s;
+        animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      @media (max-width: 400px) {
+        .hero-grid {
+          grid-template-columns: 120px 1fr;
+          gap: 12px;
+        }
+        .coin {
+          width: 120px;
+          height: 120px;
+        }
+        .big {
+          font-size: 42px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="coinGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fde0cf" />
+          <stop offset="50%" stop-color="#fda4af" />
+          <stop offset="100%" stop-color="#f97362" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <!-- =====================================================
+       HTML: the STRUCTURE of the page
+       ===================================================== -->
+    <div class="wrap">
+      <header>
+        <h1>Shrink<b>Meter</b></h1>
+        <p class="sub">
+          Type what things cost then and what they cost now. See how much
+          smaller your naira has become.
+        </p>
+      </header>
+
+      <!-- Step 1: compared with when? -->
+      <section class="glass card">
+        <div class="step">1 · When were the old prices?</div>
+        <div class="chips" id="whenChips"></div>
+        <input
+          class="field"
+          id="thenDate"
+          type="date"
+          aria-label="Date of the old prices"
+        />
+        <div class="hint" id="whenHint">
+          Optional. It lets us work out how fast prices rise each year.
+        </div>
+        <div style="margin-top: 14px">
+          <label for="budget">Your budget then, for this list (optional)</label>
+          <div class="money">
+            <span>₦</span
+            ><input
+              class="field"
+              id="budget"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="any"
+              placeholder="e.g. 20000"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- The result -->
+      <section class="glass hero">
+        <div class="label">The shrink</div>
+        <div class="hero-grid" style="margin-top: 14px">
+          <svg class="coin" viewBox="0 0 150 150" aria-hidden="true">
+            <circle class="outline" cx="75" cy="75" r="68" />
+            <circle class="face" id="coinFace" cx="75" cy="75" r="68" />
+            <circle class="rim" id="coinRim" cx="75" cy="75" r="60" />
+            <text id="coinText" x="75" y="78">₦</text>
+          </svg>
+          <div>
+            <div class="big" id="bigPct">0%</div>
+            <div class="big-label" id="bigLabel">
+              Add items below to see how prices moved
+            </div>
+          </div>
+        </div>
+        <div class="verdict" id="verdict1" hidden></div>
+        <div class="verdict" id="verdict2" hidden></div>
+      </section>
+
+      <div class="tiles" id="tiles" hidden></div>
+
+      <!-- The list -->
+      <div class="row-between">
+        <h2 class="title">Your list</h2>
+        <div class="row-between" style="gap: 4px">
+          <button class="link" type="button" data-act="sort" id="sortBtn">
+            Biggest jump first</button
+          ><button class="link" type="button" data-act="clear" id="clearBtn">
+            Clear
+          </button>
+        </div>
+      </div>
+      <div class="rows" id="rows"></div>
+      <div class="chips scroll" id="quick"></div>
+    </div>
+
+    <div class="dock">
+      <button class="push" type="button" data-act="add">
+        <span class="badge" id="addIcon"></span>Add item
+      </button>
+      <button class="push dark" type="button" data-act="share">
+        <span class="badge" id="shareIcon"></span>Share
+      </button>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <!-- =====================================================
+       JavaScript: the BRAIN of the app
+       Today's big lesson: PERCENTAGES.
+       Find calc(). Two formulas to remember:
+         price rise     = (now - then) / then
+         buying power   = then / now
+       ===================================================== -->
+    <script>
+      "use strict";
+
+      // ---------- 1. Helpers ----------
+      const $ = (id) => document.getElementById(id);
+      const sum = (list, pick = (x) => x) =>
+        list.reduce((t, x) => t + pick(x), 0);
+      const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+      const uid = () =>
+        "s" +
+        (crypto.randomUUID?.() ??
+          Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
+      const clone = (o) =>
+        typeof structuredClone === "function"
+          ? structuredClone(o)
+          : JSON.parse(JSON.stringify(o));
+      Array.prototype.toSorted ??= function (fn) {
+        return [...this].sort(fn);
+      };
+      const nf = new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 });
+      const naira = (n) => "₦" + nf.format(Math.round(n)); // turns 12500 into ₦12,500
+      const pctText = (p) =>
+        (Math.abs(p) < 10 ? p.toFixed(1) : Math.round(p)) + "%";
+      const escAttr = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const toISO = (d) =>
+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const parse = (iso) => {
+        const [y, m, d] = iso.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      };
+      const isISO = (s) =>
+        typeof s === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+        !Number.isNaN(parse(s).getTime());
+      const monthsAgo = (n) => {
+        const d = new Date();
+        d.setMonth(d.getMonth() - n);
+        return toISO(d);
+      };
+      const ICONS = {
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        x: '<path d="M6 6l12 12M18 6L6 18"/>',
+        send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+        sparkle:
+          '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+        calendar:
+          '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+        trend: '<path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/>',
+        coins:
+          '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9.6 9.6c0-1.1 1.1-1.7 2.4-1.7s2.4.6 2.4 1.7-1.1 1.5-2.4 1.8-2.4.7-2.4 1.8 1.1 1.7 2.4 1.7 2.4-.6 2.4-1.7"/>',
+        fire: '<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.5.6-2.5 1.5-3.5C9.5 10 11 8 12 3z"/>',
+      };
+      const icon = (name) =>
+        `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] ?? ""}</svg>`;
+
+      // ---------- 2. Data and saving ----------
+      // state.items: [{ id, name, then, now }]
+      const KEY = "shrinkmeter_v1";
+      let state = { date: "", budget: "", items: [] };
+      const ui = { sortByJump: false };
+      let undoSnap = null;
+
+      function load() {
+        try {
+          state = {
+            ...state,
+            ...JSON.parse(localStorage.getItem(KEY) ?? "{}"),
+          };
+        } catch {
+          /* fresh start */
+        }
+        if (!Array.isArray(state.items)) state.items = [];
+      }
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch {
+          toast("Could not save on this device");
+        }
+      }
+      function withTransition(change) {
+        // MODERN JS: View Transitions API
+        if (
+          !document.startViewTransition ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          return change();
+        document.startViewTransition(change);
+      }
+      let toastTimer;
+      function toast(message, actionLabel, action) {
+        const t = $("toast");
+        t.replaceChildren(
+          Object.assign(document.createElement("span"), {
+            textContent: message,
+          }),
+        );
+        if (actionLabel) {
+          const b = Object.assign(document.createElement("button"), {
+            textContent: actionLabel,
+          });
+          b.onclick = action;
+          t.append(b);
+        }
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove("show"), 4500);
+      }
+
+      // =====================================================
+      // 3. THE STAR FUNCTION: calc()
+      // Percentages made simple:
+      //   rise   = (now - then) / then       "how much MORE does it cost?"
+      //   power  = then / now                "how much of the old amount does my money still buy?"
+      // Example: rice was ₦1,000 and is now ₦1,500.
+      //   rise  = 500 / 1000 = 0.50  -> prices are up 50%
+      //   power = 1000 / 1500 = 0.67 -> your money buys only 67% of what it did
+      // =====================================================
+      function calc() {
+        const rows = state.items.map((it) => {
+          const then = Number(it.then) || 0,
+            now = Number(it.now) || 0;
+          const ready = then > 0 && now > 0;
+          return {
+            it,
+            then,
+            now,
+            ready,
+            change: ready ? now - then : 0,
+            rise: ready ? ((now - then) / then) * 100 : 0,
+          };
+        });
+        const ready = rows.filter((r) => r.ready);
+        const totalThen = sum(ready, (r) => r.then),
+          totalNow = sum(ready, (r) => r.now);
+        const rise = totalThen ? ((totalNow - totalThen) / totalThen) * 100 : 0;
+        const power = totalNow ? totalThen / totalNow : 1; // 1 = no change, 0.67 = lost a third
+
+        // Optional budget: what would the same budget need / buy today?
+        const budget = Math.max(0, Number(state.budget) || 0) || totalThen;
+        const needNow = budget * (1 + rise / 100); // what you need today for the same goods
+        const buysNow = budget * power; // what your budget is worth, in old prices
+
+        // Optional date: turn the total rise into a yearly rate
+        let perYear = null,
+          years = 0;
+        if (isISO(state.date)) {
+          const days = Math.round((Date.now() - parse(state.date)) / 86400000);
+          if (days >= 30 && totalThen) {
+            years = days / 365;
+            perYear = (Math.pow(totalNow / totalThen, 1 / years) - 1) * 100;
+          }
+        }
+        const biggest = ready.toSorted((a, b) => b.rise - a.rise)[0] ?? null;
+        return {
+          rows,
+          readyCount: ready.length,
+          totalThen,
+          totalNow,
+          rise,
+          power,
+          budget,
+          needNow,
+          buysNow,
+          perYear,
+          years,
+          biggest,
+          custom: Number(state.budget) > 0,
+        };
+      }
+
+      // ---------- 4. Drawing ----------
+      // The result area updates in place (so typing never loses focus).
+      function updateResults() {
+        const c = calc(),
+          up = c.rise > 0.05,
+          down = c.rise < -0.05;
+        const big = $("bigPct");
+        big.textContent = c.readyCount
+          ? (up ? "+" : "") + pctText(c.rise)
+          : "0%";
+        big.className = "big " + (up ? "up" : down ? "down" : "");
+        $("bigLabel").textContent = !c.readyCount
+          ? "Add items below to see how prices moved"
+          : up
+            ? "Prices are up"
+            : down
+              ? "Prices are down"
+              : "Prices are about the same";
+
+        // The coin shrinks by AREA, so it matches how much your money buys
+        const scale = c.readyCount
+          ? clamp(Math.sqrt(Math.min(c.power, 1.4)), 0.2, 1.18)
+          : 1;
+        $("coinFace").style.transform = `scale(${scale})`;
+        $("coinRim").style.transform = `scale(${scale})`;
+        $("coinText").style.transform = `scale(${scale})`;
+
+        const v1 = $("verdict1"),
+          v2 = $("verdict2");
+        v1.hidden = v2.hidden = !c.readyCount;
+        if (c.readyCount) {
+          const label = c.custom ? naira(c.budget) : "your list";
+          v1.innerHTML =
+            c.power < 0.995
+              ? `${c.custom ? `<b>${naira(c.budget)}</b> today` : "Your money today"} buys only <b>${pctText(c.power * 100)}</b> of what it bought then. That is the same as losing <b>${pctText((1 - c.power) * 100)}</b> of its value.`
+              : c.power > 1.005
+                ? `Your money now buys <b>${pctText((c.power - 1) * 100)} more</b> than it did then.`
+                : "Your money buys about the same as before.";
+          v2.innerHTML = `To buy what ${c.custom ? `<b>${naira(c.budget)}</b>` : "this list"} bought then, you now need <b>${naira(c.needNow)}</b>${c.needNow > c.budget ? ` (that is <b>${naira(c.needNow - c.budget)}</b> extra)` : ""}.`;
+        }
+
+        // Tiles
+        const tiles = $("tiles");
+        tiles.hidden = !c.readyCount;
+        if (c.readyCount) {
+          const parts = [
+            {
+              i: "coins",
+              l: "List then",
+              v: naira(c.totalThen),
+              s: "Old prices added up",
+            },
+            {
+              i: "trend",
+              l: "List now",
+              v: naira(c.totalNow),
+              s: `${c.totalNow >= c.totalThen ? "+" : "−"}${naira(Math.abs(c.totalNow - c.totalThen))}`,
+            },
+            {
+              i: "fire",
+              l: "Biggest jump",
+              v: c.biggest ? "+" + pctText(c.biggest.rise) : "-",
+              s: c.biggest ? c.biggest.it.name || "Item" : "",
+            },
+            {
+              i: "calendar",
+              l: "Per year",
+              v:
+                c.perYear === null
+                  ? "-"
+                  : (c.perYear >= 0 ? "+" : "") + pctText(c.perYear),
+              s:
+                c.perYear === null
+                  ? "Pick a date above"
+                  : `Over ${c.years.toFixed(1)} years`,
+            },
+          ];
+          tiles.innerHTML = parts
+            .map(
+              (p) =>
+                `<div class="glass tile"><div class="row-between"><span class="label">${p.l}</span><span class="badge">${icon(p.i)}</span></div><div class="v">${p.v}</div><div class="s">${escAttr(p.s)}</div></div>`,
+            )
+            .join("");
+        }
+
+        // Per-row badges and meters
+        const maxRise = Math.max(
+          1,
+          ...c.rows.filter((r) => r.ready).map((r) => Math.abs(r.rise)),
+        );
+        c.rows.forEach((r) => {
+          const card = document.querySelector(`[data-id="${r.it.id}"]`);
+          if (!card) return;
+          const d = card.querySelector(".delta"),
+            m = card.querySelector(".meter i");
+          if (!r.ready) {
+            d.innerHTML = "Add the old and new price to compare";
+            m.style.width = "0%";
+            return;
+          }
+          const cls = r.change > 0 ? "up" : r.change < 0 ? "down" : "same";
+          d.innerHTML = `<span>${r.change === 0 ? "No change" : `${r.change > 0 ? "+" : "−"}${naira(Math.abs(r.change))} per item`}</span><span class="pill ${cls}">${r.change > 0 ? "+" : r.change < 0 ? "−" : ""}${pctText(Math.abs(r.rise))}</span>`;
+          m.style.width = (Math.abs(r.rise) / maxRise) * 100 + "%";
+        });
+
+        $("sortBtn").textContent = ui.sortByJump
+          ? "Back to my order"
+          : "Biggest jump first";
+        $("sortBtn").hidden = state.items.length < 2;
+        $("clearBtn").hidden = !state.items.length;
+        save();
+      }
+
+      const rowHTML = (it) => `
+      <div class="glass rowcard" data-id="${it.id}" style="view-transition-name: it-${it.id}">
+        <div class="rc-top"><input class="field" data-f="name" maxlength="30" placeholder="Item (for example: Rice)" value="${escAttr(it.name)}"><button class="x" type="button" data-act="del" aria-label="Remove item">${icon("x")}</button></div>
+        <div class="rc-grid">
+          <div><span class="lbl">Price then</span><div class="money"><span>₦</span><input class="field" data-f="then" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${escAttr(it.then)}"></div></div>
+          <div><span class="lbl">Price now</span><div class="money"><span>₦</span><input class="field" data-f="now" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${escAttr(it.now)}"></div></div>
+        </div>
+        <div class="delta"></div>
+        <div class="meter"><i></i></div>
+      </div>`;
+
+      // The list is drawn in your order, or biggest jump first if you tapped that
+      function renderRows() {
+        let list = state.items;
+        if (ui.sortByJump) {
+          const rise = (it) => {
+            const t = Number(it.then) || 0,
+              n = Number(it.now) || 0;
+            return t > 0 && n > 0 ? (n - t) / t : -Infinity;
+          };
+          list = state.items.toSorted((a, b) => rise(b) - rise(a));
+        }
+        $("rows").innerHTML = list.length
+          ? list.map(rowHTML).join("")
+          : `<div class="glass empty"><span class="big-e">🧺</span><b>Your list is empty.</b><br>Add things you buy often. Type what each cost before and what it costs now.<br><br>
+          <button class="push dark" type="button" data-act="sample"><span class="badge">${icon("sparkle")}</span>Try a sample list</button></div>`;
+        updateResults();
+      }
+      const QUICK = [
+        "Rice",
+        "Garri",
+        "Beans",
+        "Bread",
+        "Palm oil",
+        "Petrol",
+        "Eggs",
+        "Transport",
+      ];
+      function drawQuick() {
+        $("quick").innerHTML = QUICK.map(
+          (q) =>
+            `<button class="chip" type="button" data-act="quick" data-name="${q}"><span class="badge">${icon("plus")}</span>${q}</button>`,
+        ).join("");
+      }
+
+      const WHEN = [
+        [6, "6 months ago"],
+        [12, "1 year ago"],
+        [24, "2 years ago"],
+        [36, "3 years ago"],
+      ];
+      function drawWhen() {
+        $("whenChips").innerHTML = WHEN.map(
+          ([m, label]) =>
+            `<button class="chip plain ${state.date === monthsAgo(m) ? "on" : ""}" type="button" data-act="when" data-m="${m}">${label}</button>`,
+        ).join("");
+        $("thenDate").value = state.date;
+      }
+
+      // ---------- 5. Events ----------
+      function addItem(name = "", focus = "name") {
+        const it = { id: uid(), name, then: "", now: "" };
+        state.items.push(it);
+        renderRows();
+        const card = document.querySelector(`[data-id="${it.id}"]`);
+        card?.scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(
+          () =>
+            card
+              ?.querySelector(`[data-f="${focus}"]`)
+              ?.focus({ preventScroll: true }),
+          350,
+        );
+      }
+      function snapshot() {
+        undoSnap = clone(state);
+      }
+      function undo() {
+        if (!undoSnap) return;
+        state = undoSnap;
+        undoSnap = null;
+        $("budget").value = state.budget;
+        drawWhen();
+        withTransition(renderRows);
+        toast("Undone");
+      }
+
+      $("rows").addEventListener("input", (e) => {
+        // one listener catches typing in every row
+        const card = e.target.closest("[data-id]"),
+          f = e.target.dataset.f;
+        if (!card || !f) return;
+        state.items.find((i) => i.id === card.dataset.id)[f] = e.target.value;
+        updateResults();
+      });
+      $("budget").addEventListener("input", (e) => {
+        state.budget = e.target.value;
+        updateResults();
+      });
+      $("thenDate").addEventListener("input", (e) => {
+        state.date = e.target.value;
+        drawWhen();
+        updateResults();
+      });
+
+      const ACTIONS = {
+        add: () => addItem(),
+        quick: (el) => addItem(el.dataset.name, "then"),
+        when: (el) => {
+          state.date = monthsAgo(Number(el.dataset.m));
+          drawWhen();
+          updateResults();
+        },
+        sort: () => {
+          ui.sortByJump = !ui.sortByJump;
+          withTransition(renderRows);
+        },
+        del: (el) => {
+          const id = el.closest("[data-id]").dataset.id;
+          snapshot();
+          state.items = state.items.filter((i) => i.id !== id);
+          withTransition(renderRows);
+          toast("Item removed", "Undo", undo);
+        },
+        clear: () => {
+          snapshot();
+          state.items = [];
+          withTransition(renderRows);
+          toast("List cleared", "Undo", undo);
+        },
+        share: async () => {
+          const c = calc();
+          if (!c.readyCount) return toast("Add some prices first");
+          const text = summaryText(c);
+          if (navigator.share) {
+            try {
+              await navigator.share({ text });
+              return;
+            } catch {
+              /* cancelled */
+            }
+          }
+          window.open(
+            "https://wa.me/?text=" + encodeURIComponent(text),
+            "_blank",
+          );
+        },
+        sample: () => {
+          if (!state.date) state.date = monthsAgo(12);
+          // Made-up example prices, just to show how the app works: [name, price then, price now]
+          [
+            ["Rice (1 congo)", 1200, 1900],
+            ["Garri (1 congo)", 700, 1500],
+            ["Bread (1 loaf)", 900, 1400],
+            ["Petrol (1 litre)", 650, 950],
+            ["Eggs (crate)", 2800, 4200],
+            ["Transport (one trip)", 300, 500],
+          ].forEach(([name, then, now]) =>
+            state.items.push({ id: uid(), name, then, now }),
+          );
+          drawWhen();
+          renderRows();
+          toast("Sample list added");
+        },
+      };
+      document.addEventListener("click", (e) => {
+        const el = e.target.closest("[data-act]");
+        if (el) ACTIONS[el.dataset.act]?.(el);
+      });
+
+      function summaryText(c) {
+        const lines = c.rows
+          .filter((r) => r.ready)
+          .map(
+            (r) =>
+              `- ${r.it.name || "Item"}: ${naira(r.then)} to ${naira(r.now)} (${r.rise >= 0 ? "+" : ""}${pctText(r.rise)})`,
+          );
+        return (
+          `ShrinkMeter\n\n${lines.join("\n")}\n\nPrices are ${c.rise >= 0 ? "up" : "down"} ${pctText(Math.abs(c.rise))} overall.\n` +
+          `${c.custom ? naira(c.budget) : "My money"} now buys only ${pctText(c.power * 100)} of what it did.\nTo buy the same today I need ${naira(c.needNow)}.` +
+          (c.perYear !== null
+            ? `\nThat is about ${pctText(c.perYear)} a year.`
+            : "")
+        );
+      }
+
+      // ---------- 6. Start ----------
+      $("addIcon").innerHTML = icon("plus");
+      $("shareIcon").innerHTML = icon("send");
+      load();
+      $("budget").value = state.budget;
+      drawWhen();
+      drawQuick();
+      renderRows();
+    </script>
+  </body>
+</html>
